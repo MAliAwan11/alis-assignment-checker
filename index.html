@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ali's Assignment Checker</title>
+  <style>
+    :root {
+      --black: #111111;
+      --gold: #C9A24B;
+      --gold-dark: #9C7A2B;
+      --cream: #FAF5E6;
+      --cream-deep: #F1E7CC;
+      --ink: #1A1A1A;
+      --white: #FFFFFF;
+      --muted: #4B463B;
+      --shadow: 0 8px 24px rgba(17, 17, 17, 0.12);
+      --serif: Georgia, "Times New Roman", serif;
+      --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--body);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--cream);
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+        box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--gold-dark);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .site-header {
+      background: var(--black);
+      color: var(--cream);
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .header-inner,
+    .page-main,
+    .site-footer {
+      width: min(100% - 32px, 960px);
+      margin-inline: auto;
+    }
+
+    .header-inner {
+      padding: 22px 0 18px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--serif);
+      line-height: 1.2;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(1.7rem, 5vw, 2.45rem);
+      letter-spacing: 0.01em;
+    }
+
+    .tagline {
+      margin: 8px 0 0;
+      color: var(--cream);
+      font-size: 0.96rem;
+    }
+
+    .page-main {
+      min-height: calc(100vh - 190px);
+      padding: 24px 0 38px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--gold-dark);
+      margin-bottom: 22px;
+    }
+
+    .tab {
+      min-width: 112px;
+      padding: 12px 18px 10px;
+      color: var(--ink);
+      background: transparent;
+      border-bottom: 4px solid transparent;
+      border-radius: 10px 10px 0 0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: var(--gold);
+    }
+
+    .tab:hover:not(:disabled) {
+      background: var(--cream-deep);
+    }
+
+    .tab:disabled {
+      color: #4B463B;
+      background: var(--cream-deep);
+    }
+
+    .card,
+    .panel-card {
+      border-radius: 10px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .upload-card {
+      padding: clamp(18px, 4vw, 34px);
+    }
+
+    .drop-zone {
+      display: flex;
+      min-height: 178px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 24px;
+      border: 2px dashed var(--gold-dark);
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .drop-zone.is-dragging {
+      background: var(--cream-deep);
+      box-shadow: inset 0 0 0 2px var(--gold);
+    }
+
+    .attach-button,
+    .primary-button,
+    .secondary-button {
+      min-height: 46px;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-weight: 750;
+    }
+
+    .attach-button,
+    .primary-button {
+      color: var(--gold);
+      background: var(--black);
+    }
+
+    .attach-button:hover,
+    .primary-button:hover:not(:disabled) {
+      color: var(--black);
+      background: var(--gold);
+    }
+
+    .primary-button:disabled {
+      color: #F1E7CC;
+      background: #4B463B;
+    }
+
+    .secondary-button {
+      color: var(--black);
+      background: var(--cream-deep);
+      border: 1px solid var(--gold-dark);
+    }
+
+    .secondary-button:hover {
+      background: var(--gold);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .file-list {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0 14px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 15px;
+      border: 1px solid var(--cream-deep);
+      border-radius: 10px;
+      background: var(--white);
+    }
+
+    .file-info {
+      min-width: 0;
+    }
+
+    .file-name {
+      display: block;
+      overflow-wrap: anywhere;
+      font-weight: 750;
+    }
+
+    .file-meta {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .remove-button {
+      flex: 0 0 auto;
+      border: 1px solid var(--gold-dark);
+      border-radius: 10px;
+      padding: 7px 11px;
+      color: var(--black);
+      background: var(--cream);
+      font-weight: 700;
+    }
+
+    .remove-button:hover {
+      background: var(--cream-deep);
+    }
+
+    .hint {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .inline-message {
+      margin: 14px 0;
+    }
+
+    .message-line {
+      margin: 8px 0;
+      padding: 10px 13px;
+      border-left: 4px solid var(--gold-dark);
+      border-radius: 0 10px 10px 0;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .message-line.error {
+      border-left-color: var(--black);
+      background: var(--cream-deep);
+      font-weight: 650;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .status-text {
+      min-height: 1.5em;
+      margin: 12px 0 0;
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 15px 17px;
+      border-radius: 10px;
+      background: var(--black);
+      color: var(--cream);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 2px;
+      color: var(--white);
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .note-list {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .note {
+      margin: 0;
+      padding: 10px 13px;
+      border-left: 4px solid var(--gold-dark);
+      border-radius: 0 10px 10px 0;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .tuning-note {
+      margin: 0 0 18px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--cream-deep);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+
+    .pair-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pair-card {
+      overflow: hidden;
+      border: 1px solid #D5C9A9;
+      border-radius: 10px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .pair-card.flagged {
+      border-left: 6px solid var(--gold);
+    }
+
+    .pair-toggle {
+      display: grid;
+      width: 100%;
+      grid-template-columns: minmax(170px, 1.4fr) minmax(150px, 1fr) auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 15px;
+      color: var(--ink);
+      background: var(--white);
+      text-align: left;
+    }
+
+    .pair-toggle:hover {
+      background: #FFFCF5;
+    }
+
+    .pair-names {
+      overflow-wrap: anywhere;
+      font-weight: 750;
+    }
+
+    .score-track,
+    .f1-track {
+      position: relative;
+      overflow: hidden;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--cream-deep);
+    }
+
+    .score-fill,
+    .f1-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--gold);
+    }
+
+    .score-percent {
+      min-width: 45px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+      text-align: right;
+    }
+
+    .risk-badge {
+      min-width: 76px;
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .risk-high {
+      color: var(--gold);
+      background: var(--black);
+    }
+
+    .risk-medium {
+      color: var(--black);
+      background: var(--gold);
+    }
+
+    .risk-low {
+      border-color: var(--gold-dark);
+      color: var(--ink);
+      background: var(--cream);
+    }
+
+    .pair-details {
+      padding: 18px;
+      border-top: 1px solid var(--cream-deep);
+      background: #FFFEFA;
+    }
+
+    .method-scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .document-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .document-column {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--cream-deep);
+      border-radius: 10px;
+      background: var(--white);
+    }
+
+    .document-column h4 {
+      margin: 0 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .sentence-list {
+      margin: 0;
+      padding-left: 2em;
+    }
+
+    .sentence-list li {
+      margin: 0 0 8px;
+      padding: 4px 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .sentence-list li.strong-match {
+      border-left: 5px solid var(--black);
+      background: var(--gold);
+    }
+
+    .sentence-list li.partial-match {
+      background: #F7EBC8;
+      text-decoration: underline dotted var(--gold-dark) 2px;
+      text-underline-offset: 3px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin: 12px 0 0;
+      color: var(--ink);
+      font-size: 0.85rem;
+    }
+
+    .legend strong {
+      padding: 2px 6px;
+    }
+
+    .legend-strong {
+      border-left: 4px solid var(--black);
+      background: var(--gold);
+    }
+
+    .legend-partial {
+      background: #F7EBC8;
+      text-decoration: underline dotted var(--gold-dark) 2px;
+    }
+
+    .subheading {
+      margin: 18px 0 8px;
+      font-family: var(--serif);
+      font-size: 1.2rem;
+    }
+
+    .phrase-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .phrase-chip {
+      padding: 4px 9px;
+      border: 1px solid #D9CBA6;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 0.86rem;
+    }
+
+    .reason-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .reason-list li {
+      padding: 5px 7px;
+    }
+
+    .reason-list li.warning-reason {
+      padding: 10px 12px;
+      border-left: 4px solid var(--black);
+      border-radius: 0 10px 10px 0;
+      background: var(--cream);
+      list-style-position: inside;
+    }
+
+    .reason-label {
+      display: inline-block;
+      margin-right: 7px;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .evaluation {
+      margin-top: 28px;
+      padding: 20px;
+      border-radius: 10px;
+      background: var(--cream-deep);
+    }
+
+    .evaluation h2 {
+      margin: 0 0 6px;
+    }
+
+    .evaluation-intro {
+      margin: 0 0 14px;
+    }
+
+    .evaluation-output {
+      margin-top: 16px;
+    }
+
+    .evaluation-summary {
+      margin: 0 0 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--white);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: 10px;
+      background: var(--white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    caption {
+      padding: 10px 12px;
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 9px 11px;
+      border-top: 1px solid var(--cream-deep);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--black);
+      color: var(--cream);
+    }
+
+    .f1-cell {
+      display: grid;
+      grid-template-columns: minmax(75px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .f1-track {
+      height: 9px;
+    }
+
+    .site-footer {
+      padding: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .header-inner,
+      .page-main,
+      .site-footer {
+        width: min(100% - 24px, 960px);
+      }
+
+      .page-main {
+        padding-top: 16px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .pair-toggle {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 9px 12px;
+      }
+
+      .pair-names {
+        grid-column: 1 / -1;
+      }
+
+      .pair-score {
+        grid-column: 1;
+      }
+
+      .risk-badge {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .document-pair {
+        grid-template-columns: 1fr;
+      }
+
+      .file-row {
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <h1>Ali's Assignment Checker</h1>
+      <p class="tagline">Compare assignments. See what matches and why.</p>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <nav class="tabs" role="tablist" aria-label="Assignment checker sections">
+      <button class="tab" id="tab-upload" type="button" role="tab" aria-selected="true"
+        aria-controls="panel-upload" tabindex="0">Upload</button>
+      <button class="tab" id="tab-results" type="button" role="tab" aria-selected="false"
+        aria-controls="panel-results" tabindex="-1" disabled title="Check some assignments first">
+        Results
+      </button>
+    </nav>
+
+    <section id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+      <div class="card upload-card">
+        <h2>Upload assignments</h2>
+        <div class="drop-zone" id="drop-zone" role="group" aria-label="Attach or drop PDF assignments">
+          <button class="attach-button" id="attach-button" type="button">Attach assignments</button>
+          <span>or drop PDF files here</span>
+          <input class="visually-hidden" id="file-input" type="file" accept=".pdf,application/pdf"
+            multiple aria-label="Choose PDF assignment files">
+        </div>
+        <ul class="file-list" id="file-list" aria-label="Attached assignments"></ul>
+        <p class="hint">Attach at least two PDF files.</p>
+        <div class="inline-message" id="upload-messages" aria-live="polite" aria-atomic="true"></div>
+        <p class="status-text" id="upload-status" role="status" aria-live="polite"></p>
+        <div class="button-row">
+          <button class="primary-button" id="check-button" type="button" disabled>Check assignments</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-results" role="tabpanel" aria-labelledby="tab-results" hidden>
+      <div class="stats" id="summary-figures" aria-label="Comparison summary"></div>
+      <div class="note-list" id="result-warnings" aria-live="polite"></div>
+      <p class="tuning-note" id="tuning-note" hidden></p>
+      <div class="pair-list" id="pair-list"></div>
+
+      <section class="evaluation panel-card" aria-labelledby="evaluation-title">
+        <h2 id="evaluation-title">Evaluation</h2>
+        <p class="evaluation-intro">How well do these methods find copying in a built-in test set of disguised copies?</p>
+        <button class="secondary-button" id="evaluation-button" type="button">Run evaluation</button>
+        <p class="status-text" id="evaluation-status" role="status" aria-live="polite"></p>
+        <div class="evaluation-output" id="evaluation-output"></div>
+      </section>
+
+      <div class="button-row">
+        <button class="primary-button" id="new-check-button" type="button">Check new assignments</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    This checker supports a teacher's review. It is not proof of plagiarism.
+  </footer>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script src="engine.js"></script>
+  <script src="sample.js"></script>
+  <script>
+    "use strict";
+
+    const appState = {
+      documents: [],
+      result: null,
+      evaluation: null,
+      tunedMode: "plain",
+      params: window.Engine.DEFAULT_PARAMS,
+      busy: false
+    };
+
+    const ui = {
+      uploadTab: document.getElementById("tab-upload"),
+      resultsTab: document.getElementById("tab-results"),
+      uploadPanel: document.getElementById("panel-upload"),
+      resultsPanel: document.getElementById("panel-results"),
+      fileInput: document.getElementById("file-input"),
+      attachButton: document.getElementById("attach-button"),
+      dropZone: document.getElementById("drop-zone"),
+      fileList: document.getElementById("file-list"),
+      uploadMessages: document.getElementById("upload-messages"),
+      uploadStatus: document.getElementById("upload-status"),
+      checkButton: document.getElementById("check-button"),
+      summaryFigures: document.getElementById("summary-figures"),
+      resultWarnings: document.getElementById("result-warnings"),
+      tuningNote: document.getElementById("tuning-note"),
+      pairList: document.getElementById("pair-list"),
+      evaluationButton: document.getElementById("evaluation-button"),
+      evaluationStatus: document.getElementById("evaluation-status"),
+      evaluationOutput: document.getElementById("evaluation-output"),
+      newCheckButton: document.getElementById("new-check-button")
+    };
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+    } else {
+      addMessage("The PDF reader files are missing: put pdf.min.js and pdf.worker.min.js in the vendor folder",
+        "error");
+      ui.attachButton.disabled = true;
+      ui.fileInput.disabled = true;
+    }
+
+    /* Accessible messaging: add plain text paragraphs without parsing uploaded content as markup. */
+    function addMessage(message, type) {
+      const line = document.createElement("p");
+      line.className = "message-line" + (type === "error" ? " error" : "");
+      line.textContent = message;
+      ui.uploadMessages.appendChild(line);
+    }
+
+    /* ARIA tabs: switch panels, selected state, and keyboard focus together. */
+    function setActiveTab(name, moveFocus) {
+      const showResults = name === "results" && !ui.resultsTab.disabled;
+      ui.uploadTab.setAttribute("aria-selected", showResults ? "false" : "true");
+      ui.resultsTab.setAttribute("aria-selected", showResults ? "true" : "false");
+      ui.uploadTab.tabIndex = showResults ? -1 : 0;
+      ui.resultsTab.tabIndex = showResults ? 0 : -1;
+      ui.uploadPanel.hidden = showResults;
+      ui.resultsPanel.hidden = !showResults;
+      if (moveFocus) (showResults ? ui.resultsTab : ui.uploadTab).focus();
+    }
+
+    /* ARIA tab enablement: keep Results disabled until a comparison has completed. */
+    function setResultsEnabled(enabled) {
+      ui.resultsTab.disabled = !enabled;
+      ui.resultsTab.title = enabled ? "" : "Check some assignments first";
+    }
+
+    /* Result invalidation: discard comparisons whenever the attached document set changes. */
+    function invalidateResults() {
+      appState.result = null;
+      setResultsEnabled(false);
+      ui.summaryFigures.textContent = "";
+      ui.resultWarnings.textContent = "";
+      ui.pairList.textContent = "";
+      ui.tuningNote.hidden = true;
+      if (!ui.resultsPanel.hidden) setActiveTab("upload", false);
+    }
+
+    /* Upload feedback: clear prior messages before reporting the current file action. */
+    function clearMessages() {
+      ui.uploadMessages.textContent = "";
+      ui.uploadStatus.textContent = "";
+    }
+
+    /* FileReader promise: read the selected PDF as bytes before checking its signature. */
+    function readFileBytes(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(new Error("The file could not be read.")); };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    /* PDF line grouping: combine same-height items from left to right on each page. */
+    async function getPageLines(page) {
+      const content = await page.getTextContent();
+      const rows = new Map();
+      content.items.forEach(function (item) {
+        if (!item.str || !item.str.trim() || !item.transform) return;
+        const y = Math.round(item.transform[5]);
+        const x = item.transform[4];
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push({ x: x, text: item.str });
+      });
+      const orderedRows = Array.from(rows.entries()).sort(function (left, right) {
+        return right[0] - left[0];
+      });
+      return orderedRows.map(function (entry) {
+        return entry[1].sort(function (left, right) { return left.x - right.x; })
+          .map(function (item) { return item.text; }).join(" ");
+      });
+    }
+
+    /* PDF extraction: use pdf.js only for page text and the engine for page cleanup. */
+    async function extractPdfText(file, bytes, fileIndex, fileTotal) {
+      ui.uploadStatus.textContent = "Reading file " + fileIndex + " of " + fileTotal + "...";
+      let pdf;
+      try {
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: new Uint8Array(bytes),
+          isEvalSupported: false
+        });
+        pdf = await loadingTask.promise;
+      } catch (error) {
+        if (error && (error.name === "PasswordException" || error.name === "PasswordRequiredException")) {
+          throw new Error(file.name + " is password-protected and cannot be read.");
+        }
+        throw new Error(file.name + " appears damaged or could not be opened as a PDF.");
+      }
+      const pageLimit = Math.min(pdf.numPages, 100);
+      const pages = [];
+      try {
+        for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber);
+          pages.push(await getPageLines(page));
+        }
+      } catch (error) {
+        throw new Error(file.name + " appears damaged or could not be read.");
+      }
+      const text = window.Engine.joinPdfPages(pages);
+      const prepared = window.Engine.prepareDocument(file.name, text);
+      if (prepared.tokens.length === 0) {
+        throw new Error(file.name + ": This PDF looks scanned, so there is no text to read.");
+      }
+      return {
+        name: file.name,
+        text: text,
+        pageCount: pdf.numPages,
+        wordCount: prepared.tokens.length,
+        sentenceCount: prepared.sentences.length,
+        cutPages: pdf.numPages > 100
+      };
+    }
+
+    /* File attachment: validate extension, size, signature, count, and selectable text. */
+    async function handleFiles(fileCollection) {
+      const incoming = Array.from(fileCollection);
+      clearMessages();
+      if (incoming.length === 0) return;
+      if (appState.documents.length + incoming.length > 15) {
+        addMessage("You can attach at most 15 files.", "error");
+        return;
+      }
+      appState.busy = true;
+      ui.attachButton.disabled = true;
+      ui.checkButton.disabled = true;
+      for (let index = 0; index < incoming.length; index += 1) {
+        const file = incoming[index];
+        if (!/\.pdf$/i.test(file.name)) {
+          addMessage(file.name + " is not a PDF file. Choose a file with a .pdf ending.", "error");
+          continue;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          addMessage(file.name + " is over the 10 MB limit.", "error");
+          continue;
+        }
+        try {
+          const bytes = await readFileBytes(file);
+          const signature = new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength));
+          const header = String.fromCharCode.apply(null, Array.from(signature));
+          if (header !== "%PDF") {
+            addMessage(file.name + " does not start with the %PDF signature.", "error");
+            continue;
+          }
+          const parsed = await extractPdfText(file, bytes, index + 1, incoming.length);
+          appState.documents.push(parsed);
+          invalidateResults();
+          if (parsed.sentenceCount < 3) {
+            addMessage(parsed.name + " has fewer than 3 sentences; its comparison score may be unreliable.");
+          }
+          if (parsed.cutPages) {
+            addMessage(parsed.name + " has more than 100 pages; only the first 100 pages were read.");
+          }
+        } catch (error) {
+          addMessage(error.message || "This PDF could not be read.", "error");
+        }
+      }
+      appState.busy = false;
+      ui.attachButton.disabled = !window.pdfjsLib;
+      ui.uploadStatus.textContent = "";
+      renderFileList();
+    }
+
+    /* File list rendering: show metadata and a text-safe remove control for each PDF. */
+    function renderFileList() {
+      ui.fileList.textContent = "";
+      appState.documents.forEach(function (file, index) {
+        const row = document.createElement("li");
+        row.className = "file-row";
+        const info = document.createElement("div");
+        info.className = "file-info";
+        const name = document.createElement("span");
+        name.className = "file-name";
+        name.textContent = file.name;
+        const meta = document.createElement("span");
+        meta.className = "file-meta";
+        meta.textContent = file.pageCount + " pages" + (file.cutPages ? " (first 100 read)" : "") +
+          " · " + file.wordCount + " words";
+        const remove = document.createElement("button");
+        remove.className = "remove-button";
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", "Remove " + file.name);
+        remove.addEventListener("click", function () {
+          appState.documents.splice(index, 1);
+          invalidateResults();
+          renderFileList();
+        });
+        info.appendChild(name);
+        info.appendChild(meta);
+        row.appendChild(info);
+        row.appendChild(remove);
+        ui.fileList.appendChild(row);
+      });
+      ui.checkButton.disabled = appState.documents.length < 2 || appState.busy;
+    }
+
+    /* Summary figure: build one labeled statistic using safe DOM text. */
+    function createStat(label, value) {
+      const figure = document.createElement("div");
+      figure.className = "stat";
+      const caption = document.createElement("span");
+      caption.className = "stat-label";
+      caption.textContent = label;
+      const amount = document.createElement("span");
+      amount.className = "stat-value";
+      amount.textContent = String(value);
+      figure.appendChild(caption);
+      figure.appendChild(amount);
+      return figure;
+    }
+
+    /* Result warnings: combine engine reliability notes with page-limit notices. */
+    function renderWarnings(warnings) {
+      ui.resultWarnings.textContent = "";
+      warnings.forEach(function (warning) {
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = warning;
+        ui.resultWarnings.appendChild(note);
+      });
+    }
+
+    /* Score display: create an accessible bar and a visible percentage label. */
+    function createScoreDisplay(score) {
+      const wrapper = document.createElement("span");
+      wrapper.className = "pair-score";
+      const track = document.createElement("span");
+      track.className = "score-track";
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", "Combined similarity");
+      const percent = Math.round(score * 100);
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(percent));
+      const fill = document.createElement("span");
+      fill.className = "score-fill";
+      fill.style.width = percent + "%";
+      track.appendChild(fill);
+      const text = document.createElement("span");
+      text.className = "score-percent";
+      text.textContent = percent + "%";
+      wrapper.appendChild(track);
+      wrapper.appendChild(text);
+      return wrapper;
+    }
+
+    /* Sentence column: render numbered passages with both text and non-color match cues. */
+    function createSentenceColumn(title, sentences, highlights) {
+      const column = document.createElement("section");
+      column.className = "document-column";
+      const heading = document.createElement("h4");
+      heading.textContent = title;
+      const list = document.createElement("ol");
+      list.className = "sentence-list";
+      sentences.forEach(function (sentence, index) {
+        const item = document.createElement("li");
+        item.textContent = sentence;
+        const kind = highlights[index];
+        if (kind === "strong") item.classList.add("strong-match");
+        if (kind === "partial") item.classList.add("partial-match");
+        list.appendChild(item);
+      });
+      column.appendChild(heading);
+      column.appendChild(list);
+      return column;
+    }
+
+    /* Pair details: show method scores, passages, phrase chips, and plain-language reasons. */
+    function createPairDetails(pair) {
+      const details = document.createElement("div");
+      details.className = "pair-details";
+      const scores = document.createElement("p");
+      scores.className = "method-scores";
+      ["overlap", "ngram", "tfidf", "edit"].forEach(function (method) {
+        const score = document.createElement("span");
+        score.textContent = method.toUpperCase() + ": " + pair.scores[method].toFixed(3);
+        scores.appendChild(score);
+      });
+      const docs = document.createElement("div");
+      docs.className = "document-pair";
+      const preparedA = window.Engine.prepareDocument(pair.aName, appState.documents[pair.a].text,
+        appState.params.mode);
+      const preparedB = window.Engine.prepareDocument(pair.bName, appState.documents[pair.b].text,
+        appState.params.mode);
+      docs.appendChild(createSentenceColumn(pair.aName, preparedA.sentences, pair.highlights.a));
+      docs.appendChild(createSentenceColumn(pair.bName, preparedB.sentences, pair.highlights.b));
+      const legend = document.createElement("p");
+      legend.className = "legend";
+      legend.textContent = "Match highlight legend:";
+      const strong = document.createElement("strong");
+      strong.className = "legend-strong";
+      strong.textContent = "Strong match";
+      const partial = document.createElement("strong");
+      partial.className = "legend-partial";
+      partial.textContent = "Partial match";
+      legend.appendChild(strong);
+      legend.appendChild(partial);
+      const phraseHeading = document.createElement("h3");
+      phraseHeading.className = "subheading";
+      phraseHeading.textContent = "Shared phrases";
+      const phrases = document.createElement("ul");
+      phrases.className = "phrase-chips";
+      pair.phrases.forEach(function (phrase) {
+        const chip = document.createElement("li");
+        chip.className = "phrase-chip";
+        chip.textContent = phrase;
+        phrases.appendChild(chip);
+      });
+      if (pair.phrases.length === 0) {
+        const empty = document.createElement("li");
+        empty.textContent = "No shared phrases found.";
+        phrases.appendChild(empty);
+      }
+      const reasonHeading = document.createElement("h3");
+      reasonHeading.className = "subheading";
+      reasonHeading.textContent = "Reasons";
+      const reasons = document.createElement("ul");
+      reasons.className = "reason-list";
+      pair.reasons.forEach(function (reason) {
+        const item = document.createElement("li");
+        if (reason.kind === "warning") item.classList.add("warning-reason");
+        const label = document.createElement("span");
+        label.className = "reason-label";
+        label.textContent = reason.kind.charAt(0).toUpperCase() + reason.kind.slice(1);
+        const text = document.createElement("span");
+        text.textContent = reason.text;
+        item.appendChild(label);
+        item.appendChild(text);
+        reasons.appendChild(item);
+      });
+      details.appendChild(scores);
+      details.appendChild(docs);
+      details.appendChild(legend);
+      details.appendChild(phraseHeading);
+      details.appendChild(phrases);
+      details.appendChild(reasonHeading);
+      details.appendChild(reasons);
+      return details;
+    }
+
+    /* Pair row: create ranked comparison rows with risk, score, and expandable evidence. */
+    function createPairRow(pair) {
+      const card = document.createElement("article");
+      card.className = "pair-card" + (pair.flagged ? " flagged" : "");
+      const toggle = document.createElement("button");
+      toggle.className = "pair-toggle";
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      const names = document.createElement("span");
+      names.className = "pair-names";
+      names.textContent = pair.aName + " vs " + pair.bName;
+      const badge = document.createElement("span");
+      badge.className = "risk-badge risk-" + pair.risk.toLowerCase();
+      badge.textContent = pair.risk;
+      const details = createPairDetails(pair);
+      details.hidden = true;
+      toggle.appendChild(names);
+      toggle.appendChild(createScoreDisplay(pair.scores.combined));
+      toggle.appendChild(badge);
+      toggle.addEventListener("click", function () {
+        const opening = details.hidden;
+        details.hidden = !opening;
+        toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      });
+      card.appendChild(toggle);
+      card.appendChild(details);
+      return card;
+    }
+
+    /* Results rendering: fill summary figures, warnings, tuning note, and ranked pairs. */
+    function renderResults(result) {
+      ui.summaryFigures.textContent = "";
+      ui.summaryFigures.appendChild(createStat("Assignments", result.summary.documents));
+      ui.summaryFigures.appendChild(createStat("Pairs checked", result.summary.pairs));
+      ui.summaryFigures.appendChild(createStat("Flagged", result.summary.flagged));
+      const warnings = result.warnings.slice();
+      appState.documents.forEach(function (file) {
+        if (file.cutPages) warnings.push(file.name + ": only the first 100 of " +
+          file.pageCount + " pages were read.");
+        if (file.sentenceCount < 3) warnings.push(file.name + " has fewer than 3 sentences; its scores are unreliable.");
+      });
+      renderWarnings(warnings);
+      ui.tuningNote.hidden = !appState.evaluation;
+      if (appState.evaluation) {
+        ui.tuningNote.textContent = "Using " + appState.tunedMode +
+          "-mode tuned weights and threshold from this visit's evaluation.";
+      }
+      ui.pairList.textContent = "";
+      result.pairs.forEach(function (pair) {
+        ui.pairList.appendChild(createPairRow(pair));
+      });
+    }
+
+    /* Tuned settings: use evaluation parameters on later checks, otherwise keep defaults. */
+    function getCheckParams() {
+      const defaults = window.Engine.DEFAULT_PARAMS;
+      if (!appState.evaluation || !appState.evaluation.tuned[appState.tunedMode]) return defaults;
+      const tuned = appState.evaluation.tuned[appState.tunedMode];
+      return {
+        weights: tuned.weights,
+        threshold: tuned.threshold,
+        ngramN: defaults.ngramN,
+        mode: appState.tunedMode,
+        sentenceCutoff: defaults.sentenceCutoff,
+        strongCutoff: defaults.strongCutoff,
+        commonIdfCutoff: defaults.commonIdfCutoff,
+        commonWarningRatio: defaults.commonWarningRatio
+      };
+    }
+
+    /* Comparison action: yield to the browser so the checking status paints before analysis. */
+    function checkAssignments() {
+      if (appState.documents.length < 2 || appState.busy) return;
+      appState.busy = true;
+      ui.checkButton.disabled = true;
+      ui.checkButton.textContent = "Checking...";
+      ui.uploadStatus.textContent = "Checking...";
+      window.setTimeout(function () {
+        try {
+          appState.params = getCheckParams();
+          const files = appState.documents.map(function (file) {
+            return { name: file.name, text: file.text };
+          });
+          appState.result = window.Engine.compareDocuments(files, appState.params);
+          renderResults(appState.result);
+          setResultsEnabled(true);
+          setActiveTab("results", false);
+        } catch (error) {
+          addMessage("The comparison could not be completed. " + (error.message || ""), "error");
+        } finally {
+          appState.busy = false;
+          ui.checkButton.textContent = "Check assignments";
+          ui.checkButton.disabled = appState.documents.length < 2;
+          ui.uploadStatus.textContent = "";
+        }
+      }, 40);
+    }
+
+    /* Evaluation table cell: render an F1 bar and numeric result without HTML interpolation. */
+    function createF1Cell(value) {
+      const cell = document.createElement("td");
+      const wrapper = document.createElement("div");
+      wrapper.className = "f1-cell";
+      const track = document.createElement("span");
+      track.className = "f1-track";
+      const fill = document.createElement("span");
+      fill.className = "f1-fill";
+      fill.style.width = Math.round(value * 100) + "%";
+      track.appendChild(fill);
+      const number = document.createElement("span");
+      number.textContent = value.toFixed(3);
+      wrapper.appendChild(track);
+      wrapper.appendChild(number);
+      cell.appendChild(wrapper);
+      return cell;
+    }
+
+    /* Evaluation table: create accessible headings and text-only table cells. */
+    function createTable(captionText, headers) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrap";
+      const table = document.createElement("table");
+      const caption = document.createElement("caption");
+      caption.textContent = captionText;
+      const head = document.createElement("thead");
+      const row = document.createElement("tr");
+      headers.forEach(function (header) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = header;
+        row.appendChild(cell);
+      });
+      head.appendChild(row);
+      table.appendChild(caption);
+      table.appendChild(head);
+      wrapper.appendChild(table);
+      return { wrapper: wrapper, table: table };
+    }
+
+    /* Evaluation rendering: show summary, method metrics, F1 bars, and per-level recall. */
+    function renderEvaluation(result) {
+      ui.evaluationOutput.textContent = "";
+      const summary = document.createElement("p");
+      summary.className = "evaluation-summary";
+      summary.textContent = result.summary;
+      ui.evaluationOutput.appendChild(summary);
+      const overall = createTable("Precision, recall, and F1 by method", [
+        "Method", "Mode", "Precision", "Recall", "F1"
+      ]);
+      const overallBody = document.createElement("tbody");
+      result.overall.forEach(function (row) {
+        const tr = document.createElement("tr");
+        [row.method, row.mode, row.precision.toFixed(3), row.recall.toFixed(3)].forEach(function (value) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        tr.appendChild(createF1Cell(row.f1));
+        overallBody.appendChild(tr);
+      });
+      overall.table.appendChild(overallBody);
+      ui.evaluationOutput.appendChild(overall.wrapper);
+      const byLevel = createTable("Recall by disguise level", ["Method", "Mode", "Level", "Recall"]);
+      const levelBody = document.createElement("tbody");
+      result.byLevel.forEach(function (row) {
+        const tr = document.createElement("tr");
+        [row.method, row.mode, row.level, row.recall.toFixed(3)].forEach(function (value) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        levelBody.appendChild(tr);
+      });
+      byLevel.table.appendChild(levelBody);
+      ui.evaluationOutput.appendChild(byLevel.wrapper);
+    }
+
+    /* Evaluation action: run only after a short paint delay and retain its tuned settings in memory. */
+    function runEvaluation() {
+      if (ui.evaluationButton.disabled) return;
+      ui.evaluationButton.disabled = true;
+      ui.evaluationButton.textContent = "Running...";
+      ui.evaluationStatus.textContent = "Running...";
+      window.setTimeout(function () {
+        try {
+          appState.evaluation = window.Engine.runEvaluation();
+          const combinedRows = appState.evaluation.overall.filter(function (row) {
+            return row.method === "combined";
+          });
+          combinedRows.sort(function (left, right) { return right.f1 - left.f1; });
+          appState.tunedMode = combinedRows.length ? combinedRows[0].mode : "plain";
+          renderEvaluation(appState.evaluation);
+          ui.evaluationStatus.textContent = "Evaluation complete.";
+        } catch (error) {
+          ui.evaluationStatus.textContent = "Evaluation could not be completed.";
+        } finally {
+          ui.evaluationButton.disabled = false;
+          ui.evaluationButton.textContent = "Run evaluation";
+        }
+      }, 40);
+    }
+
+    /* Reset action: discard all visit-only data and return to the Upload tab. */
+    function resetChecker() {
+      appState.documents = [];
+      appState.result = null;
+      appState.evaluation = null;
+      appState.tunedMode = "plain";
+      appState.params = window.Engine.DEFAULT_PARAMS;
+      appState.busy = false;
+      ui.fileInput.value = "";
+      ui.uploadMessages.textContent = "";
+      ui.uploadStatus.textContent = "";
+      ui.evaluationStatus.textContent = "";
+      ui.evaluationOutput.textContent = "";
+      ui.summaryFigures.textContent = "";
+      ui.resultWarnings.textContent = "";
+      ui.pairList.textContent = "";
+      ui.tuningNote.hidden = true;
+      ui.checkButton.textContent = "Check assignments";
+      setResultsEnabled(false);
+      renderFileList();
+      setActiveTab("upload", false);
+      ui.attachButton.focus();
+    }
+
+    /* Tab selection: click the requested Upload or Results panel. */
+    function handleTabClick(event) {
+      const name = event.currentTarget === ui.resultsTab ? "results" : "upload";
+      setActiveTab(name, false);
+    }
+
+    /* Tab keyboard support: use left/right and Home/End to move between enabled tabs. */
+    function handleTabKeydown(event) {
+      const tabs = [ui.uploadTab, ui.resultsTab].filter(function (tab) { return !tab.disabled; });
+      const index = tabs.indexOf(event.currentTarget);
+      let next = index;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      const name = tabs[next] === ui.resultsTab ? "results" : "upload";
+      setActiveTab(name, true);
+    }
+
+    ui.attachButton.addEventListener("click", function () { ui.fileInput.click(); });
+    ui.fileInput.addEventListener("change", function () {
+      handleFiles(ui.fileInput.files);
+      ui.fileInput.value = "";
+    });
+    ui.dropZone.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      ui.dropZone.classList.add("is-dragging");
+    });
+    ui.dropZone.addEventListener("dragleave", function () {
+      ui.dropZone.classList.remove("is-dragging");
+    });
+    ui.dropZone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      ui.dropZone.classList.remove("is-dragging");
+      handleFiles(event.dataTransfer.files);
+    });
+    ui.checkButton.addEventListener("click", checkAssignments);
+    ui.uploadTab.addEventListener("click", handleTabClick);
+    ui.resultsTab.addEventListener("click", handleTabClick);
+    ui.uploadTab.addEventListener("keydown", handleTabKeydown);
+    ui.resultsTab.addEventListener("keydown", handleTabKeydown);
+    ui.evaluationButton.addEventListener("click", runEvaluation);
+    ui.newCheckButton.addEventListener("click", resetChecker);
+    renderFileList();
+  </script>
+</body>
+</html>
